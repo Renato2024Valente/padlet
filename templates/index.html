@@ -1,0 +1,50 @@
+
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel">
+  <h2>Adicionar foto</h2>
+  <form class="form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="file" accept="image/*" required>
+    <input type="text" name="title" placeholder="Título" required>
+    <textarea name="description" placeholder="Descrição (opcional)"></textarea>
+    <button type="submit">Enviar</button>
+  </form>
+  <p class="hint">Formatos aceitos: PNG, JPG, GIF, WEBP. Tamanho recomendado até ~5MB.</p>
+</section>
+
+<section class="panel">
+  <h2>Galeria</h2>
+  <div class="grid">
+    {% for p in photos %}
+    <article class="card">
+      <img class="thumb" src="{{ url_for('uploads', filename=p.filename) }}" alt="{{ p.title }}"
+           onclick="openModal('{{ url_for('uploads', filename=p.filename) }}','{{ p.title|e }}','{{ p.description|e }}')">
+      <div class="meta">
+        <div class="title">{{ p.title }}</div>
+        {% if p.description %}<div class="desc">{{ p.description }}</div>{% endif %}
+        <div class="row">
+          <form action="{{ url_for('delete', photo_id=p.id) }}" method="post" class="del-form">
+            <input type="password" name="pin" placeholder="PIN admin">
+            <button class="del" type="submit">Excluir</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% else %}
+      <p style="opacity:.8">Ainda não há fotos. Envie a primeira! 🎉</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <img id="modalImg" class="modal-img" src="" alt="">
+    <div class="modal-body">
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <p id="modalDesc" class="modal-desc"></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
